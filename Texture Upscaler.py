@@ -11,7 +11,7 @@ warnings.filterwarnings("ignore") # Ocultar advertencias de PyTorch y Spandrel e
 onnxruntime.set_default_logger_severity(3) # Limitar logs de ONNX Runtime únicamente a errores críticos
 
 # VARIABLES
-extensiones_lista = ['bmp'] # Lista de formatos de imagen soportados
+extensiones_lista = ['png'] # Lista de formatos de imagen soportados
 directorio_entrada = "" # Directorio ingresado por el usuario
 ruta_script = pathlib.Path(__file__).resolve().parent # Directorio absoluto del script
 ruta_modelo = None # Ruta del archivo pth encontrado
@@ -107,7 +107,7 @@ def reescalar_imagen(imagen_val):
         
         return cv2.resize(imagen_4x_bgr, (nuevo_ancho, nuevo_alto), interpolation = cv2.INTER_AREA)
 
-# Recorre el directorio reescalando imágenes BMP y reemplazando originales
+# Recorre el directorio reescalando imágenes PNG y reemplazando originales
 def procesar_directorio_imagenes():
     global extensiones_lista, directorio_entrada
     
@@ -139,10 +139,10 @@ def procesar_directorio_imagenes():
             
             # Construir ruta temporal para guardar sin comprometer el original
             ruta_temporal = archivo_dir.with_name(f"{archivo_dir.stem}_temp{archivo_dir.suffix}")
-            
-            # Guardar imagen reescalada en formato BMP sin compresión
-            if not cv2.imwrite(str(ruta_temporal), imagen_reescalada, [cv2.IMWRITE_BMP_COMPRESSION, 0]):
-                raise IOError("Failed to write temporary BMP")
+
+            # Guardar imagen reescalada en formato PNG con compresión máxima sin pérdida
+            if not cv2.imwrite(str(ruta_temporal), imagen_reescalada, [cv2.IMWRITE_PNG_COMPRESSION, 9]):
+                raise IOError("Failed to write temporary PNG")
             
             archivo_dir.unlink() # Eliminar archivo original
             ruta_temporal.rename(archivo_dir) # Renombrar temporal al nombre original
@@ -207,7 +207,6 @@ def cargar_modelo():
     return sesion_cargada
 
 # PUNTO DE PARTIDA
-
 # Cargar modelo de upscaling al inicio
 try:
     sesion_upscaler = cargar_modelo()
